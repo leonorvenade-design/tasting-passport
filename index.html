@@ -395,6 +395,20 @@ function openEntry(dishId, entryId){
 render();
 boot();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+const APP_VER = '32dbca1d99';
+let updBar = null;
+async function checkUpdate(){
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return;
+    const v = (await r.json()).v; if (!v || v === APP_VER || updBar) return;
+    navigator.serviceWorker?.getRegistration().then(g => g?.update()).catch(() => {});
+    updBar = document.createElement('button'); updBar.className = 'toast'; updBar.style.cssText = 'border:0;cursor:pointer;min-height:44px';
+    updBar.textContent = 'New dishes added · Tap to update';
+    updBar.onclick = () => location.reload(); document.body.append(updBar);
+  } catch(e) {}
+}
+checkUpdate();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 }
 </script>
 </body>
